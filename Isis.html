@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trivia con Isis</title>
+<meta name="claude:search" content="Juego de preguntas para el celular con temas (Harry Potter, mitología griega, Friends). Se juega en modo quiz de opciones o en modo Pasapalabra con un rosco de letras. Hay preguntas fáciles, medias y difíciles y se ganan estrellas según la dificultad. Estilo colorido y simple, parecido a un trivia o a Pasapalabra.">
+<style>
+*{box-sizing:border-box}
+:root{--c:#7c4dff}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f4efff;color:#241a3d;font-size:18px}
+main{max-width:430px;margin:0 auto;padding:18px 16px 40px;text-align:center}
+h1{font-size:28px;margin:8px 0}
+h2{font-size:21px;margin:14px 0;line-height:1.3}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:15px;width:100%;margin:7px 0;background:#fff;color:#241a3d;box-shadow:0 3px 0 #d6cbf0;min-height:56px;cursor:pointer;touch-action:manipulation}
+button.pri{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+input{width:100%;font-size:26px;text-align:center;padding:13px;border:3px solid var(--c);border-radius:16px;background:#fff;color:#241a3d;margin:8px 0}
+.card{border-radius:16px;padding:14px;margin:14px 0;background:#fff}
+.ok{background:#d9f6e3}.mal{background:#ffe2dc}
+small{color:#5d5078;display:block;margin:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.top button{width:auto;min-height:0;padding:8px 14px;margin:0}
+.big{font-size:38px;font-weight:800;margin:16px 0;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--c);color:#fff;font-size:15px;font-weight:700}
+.def{background:#fff;border-radius:16px;padding:14px;margin:10px 0;font-size:19px;line-height:1.35}
+.ros{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:12px 0}
+.ch{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #cdbff0;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ch.s1{background:#3cc46a;border-color:#3cc46a;color:#fff}
+.ch.s2{background:#ee5b4a;border-color:#ee5b4a;color:#fff}
+.ch.cur{border-color:var(--c);background:var(--c);color:#fff;transform:scale(1.2)}
+.lv{display:flex;justify-content:space-between;align-items:center}
+.lv span{font-size:15px;font-weight:600;color:#5d5078}
+.rk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 14px;margin:6px 0;text-align:left}
+.rk b{width:34px;text-align:center}.rk span{flex:1;overflow-wrap:anywhere}.rk.yo{background:#e6dcff;border:2px solid var(--c)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+/* ============ CONTENIDO ============
+ Para sumar un tema nuevo: copiá un bloque de T y cambiá el nombre.
+ q[1]=fáciles (1⭐) q[2]=medias (2⭐) q[3]=difíciles (3⭐)
+ cada pregunta: ["pregunta","correcta","mala1","mala2","mala3"]
+ r = rosco de Pasapalabra: [letra,"definición",[respuestas válidas],dificultad 1-3] */
+const T={
+hp:{n:"Harry Potter",e:"⚡",c:"#8a2f2f",
+q:{
+1:[
+["¿Cómo se llama el mejor amigo pelirrojo de Harry?","Ron Weasley","Draco Malfoy","Neville Longbottom","Cedric Diggory"],
+["¿Qué animal es Hedwig, la mascota de Harry?","Una lechuza","Un gato","Un sapo","Una rata"],
+["¿En qué casa de Hogwarts queda Harry?","Gryffindor","Slytherin","Ravenclaw","Hufflepuff"],
+["¿Quién es el director de Hogwarts en los primeros libros?","Albus Dumbledore","Severus Snape","Hagrid","Lucius Malfoy"],
+["¿Qué deporte mágico se juega volando en escobas?","Quidditch","Escobabol","Hockey mágico","Vuelotenis"],
+["¿Cómo se llama el mago malvado que quería matar a Harry?","Voldemort","Grindelwald","Sirius Black","Quirrell"],
+["¿Qué marca tiene Harry en la frente?","Una cicatriz con forma de rayo","Una estrella","Una luna","Un tatuaje de serpiente"],
+["¿Cómo se llama la amiga inteligente de Harry y Ron?","Hermione Granger","Luna Lovegood","Ginny Weasley","Cho Chang"]],
+2:[
+["¿Quién es el guardabosques de Hogwarts, un gigante bonachón?","Hagrid","Filch","Lupin","Dobby"],
+["¿Cómo se llama la pelota pequeña y dorada que hay que atrapar en el Quidditch?","La snitch dorada","La quaffle","La bludger","La pelota de oro"],
+["¿Por qué andén sale el tren a Hogwarts?","9¾","7½","13","9"],
+["¿Cómo se llama el elfo doméstico libre que ayuda a Harry?","Dobby","Kreacher","Winky","Hokey"],
+["¿Qué cuidaba Fluffy, el perro de tres cabezas?","La piedra filosofal","El cáliz de fuego","La Cámara de los Secretos","La varita de saúco"],
+["¿Cómo se llama el hechizo para desarmar a un oponente?","Expelliarmus","Lumos","Accio","Alohomora"],
+["¿Cómo se llama el profesor de Pociones, de la casa Slytherin?","Severus Snape","Remus Lupin","Gilderoy Lockhart","Filius Flitwick"],
+["¿Qué hechizo sirve para iluminar la punta de la varita?","Lumos","Accio","Nox","Wingardium Leviosa"],
+["¿Cómo se llama el gato de Hermione?","Crookshanks","Mrs. Norris","Hedwig","Trevor"]],
+3:[
+["¿Cómo se llama el banco de los magos, manejado por duendes?","Gringotts","Borgin y Burkes","Flourish y Blotts","Honeydukes"],
+["¿Quién es el padrino de Harry?","Sirius Black","Remus Lupin","Arthur Weasley","Albus Dumbledore"],
+["¿Qué forma tiene el patronus de Harry?","Un ciervo","Un lobo","Una nutria","Un gato"],
+["¿Cómo se llama la serpiente de Voldemort?","Nagini","Basilisco","Kaa","Slytherina"],
+["¿Quién fundó la casa Slytherin?","Salazar Slytherin","Godric Gryffindor","Rowena Ravenclaw","Helga Hufflepuff"],
+["¿Cuál NO es una Reliquia de la Muerte?","El giratiempo","La varita de saúco","La piedra de la resurrección","La capa de invisibilidad"],
+["¿Qué poción permite transformarse en otra persona?","Poción multijugos","Felix Felicis","Veritaserum","Amortentia"],
+["¿Cómo se llama la rata de Ron, que en realidad era un mago?","Scabbers","Trevor","Pigwidgeon","Crookshanks"],
+["¿Cómo se llama la profesora de Transformaciones?","Minerva McGonagall","Sybill Trelawney","Pomona Sprout","Dolores Umbridge"],
+["¿En qué libro aparece Sirius Black como personaje por primera vez?","El prisionero de Azkaban","La piedra filosofal","El cáliz de fuego","La Orden del Fénix"]]},
+r:[
+["A","Empieza con A: La prisión de los magos, donde estuvo encerrado Sirius Black.",["azkaban"],2],
+["B","Empieza con B: Nombre de la bruja malvada de apellido Lestrange.",["bellatrix","bellatrix lestrange"],2],
+["C","Empieza con C: Prenda mágica que usa Harry para ser invisible.",["capa","capa de invisibilidad","capa invisible"],1],
+["D","Empieza con D: Nombre del rival rubio de Harry, de apellido Malfoy.",["draco","draco malfoy"],1],
+["E","Empieza con E: Hechizo para desarmar al oponente.",["expelliarmus"],2],
+["F","Empieza con F: Ave mágica que renace de sus cenizas; Dumbledore tiene una.",["fenix"],2],
+["G","Empieza con G: Casa de Hogwarts a la que pertenece Harry.",["gryffindor","grifindor"],1],
+["H","Empieza con H: La escuela de magia y hechicería.",["hogwarts"],1],
+["L","Empieza con L: Apellido del profesor que se convierte en hombre lobo.",["lupin","remus lupin"],2],
+["M","Empieza con M: Así les dicen a las personas sin poderes mágicos.",["muggle","muggles"],1],
+["N","Empieza con N: Compañero de Harry, algo torpe, que cuida a su sapo Trevor.",["neville","neville longbottom"],2],
+["P","Empieza con P: Hechizo protector que toma forma de animal.",["patronus"],2],
+["Q","Empieza con Q: Deporte mágico que se juega en escobas voladoras.",["quidditch"],1],
+["R","Empieza con R: Mejor amigo pelirrojo de Harry.",["ron","ron weasley"],1],
+["S","Empieza con S: Apellido del profesor de Pociones que es de Slytherin.",["snape","severus snape"],2],
+["T","Empieza con T: ___ de los Tres Magos, la competencia del cuarto libro.",["torneo"],2],
+["V","Empieza con V: El mago tenebroso al que muchos llaman «el que no debe ser nombrado».",["voldemort","lord voldemort"],1],
+["W","Empieza con W: Apellido de la familia pelirroja de Ron.",["weasley"],2]]},
+
+gr:{n:"Mitología griega",e:"🏛️",c:"#1f7a8c",
+q:{
+1:[
+["¿Quién es el rey de los dioses griegos?","Zeus","Poseidón","Hades","Apolo"],
+["¿Quién es el dios del mar?","Poseidón","Zeus","Ares","Hermes"],
+["¿Cuál es la diosa de la sabiduría?","Atenea","Afrodita","Hera","Artemisa"],
+["¿Cómo se llama la montaña donde viven los dioses?","Monte Olimpo","Monte Everest","Monte Etna","Monte Fuji"],
+["¿Quién es el dios del inframundo, el reino de los muertos?","Hades","Zeus","Dioniso","Apolo"],
+["¿Qué monstruo tiene serpientes en lugar de pelo?","Medusa","Quimera","Cerbero","Hidra"],
+["¿Qué héroe tuvo que cumplir doce trabajos?","Heracles (Hércules)","Perseo","Aquiles","Teseo"],
+["¿Cuál es la diosa del amor?","Afrodita","Atenea","Hera","Deméter"]],
+2:[
+["¿Quién es el dios de la guerra?","Ares","Apolo","Hermes","Hefesto"],
+["¿Quién mató a Medusa?","Perseo","Teseo","Aquiles","Odiseo"],
+["¿Qué monstruo, mitad hombre y mitad toro, vivía en un laberinto?","El Minotauro","El Cíclope","El Centauro","La Esfinge"],
+["¿Quién es la diosa de la caza y la luna?","Artemisa","Atenea","Hera","Afrodita"],
+["¿Qué animal es Pegaso?","Un caballo con alas","Un león con alas","Un toro de fuego","Un delfín gigante"],
+["¿Qué dios lleva sandalias aladas y es el mensajero de los dioses?","Hermes","Apolo","Ares","Dioniso"],
+["¿Quién es la esposa de Zeus?","Hera","Afrodita","Deméter","Atenea"],
+["¿Qué dios es famoso por el vino y las fiestas?","Dioniso","Hefesto","Hermes","Poseidón"],
+["¿Cuál es el dios del Sol y la música?","Apolo","Ares","Hades","Dioniso"],
+["¿Qué ciudad fue atacada con un enorme caballo de madera?","Troya","Atenas","Esparta","Corinto"]],
+3:[
+["¿Quién robó el fuego de los dioses para dárselo a los humanos?","Prometeo","Epimeteo","Atlas","Hermes"],
+["¿Quién ayudó a Teseo a salir del laberinto con un hilo?","Ariadna","Penélope","Helena","Pandora"],
+["¿Cómo se llama el perro de tres cabezas que cuida el inframundo?","Cerbero","Argos","Fenrir","Ladón"],
+["¿Quién es el dios del fuego y de la forja?","Hefesto","Ares","Apolo","Hermes"],
+["¿Qué rey fue castigado a empujar una roca cuesta arriba para siempre?","Sísifo","Tántalo","Midas","Edipo"],
+["¿Qué héroe tenía su único punto débil en el talón?","Aquiles","Héctor","Odiseo","Perseo"],
+["¿Qué rey convertía en oro todo lo que tocaba?","Midas","Minos","Creonte","Príamo"],
+["¿Qué héroe tardó diez años en volver a su isla, Ítaca?","Odiseo (Ulises)","Aquiles","Jasón","Teseo"],
+["¿Cómo se llama el río del inframundo que cruzaban los muertos en la barca de Caronte?","Estigia","Nilo","Tíber","Danubio"],
+["¿Quiénes eran los padres de Zeus?","Crono y Rea","Urano y Gea","Hades y Perséfone","Poseidón y Anfítrite"]]},
+r:[
+["A","Empieza con A: Diosa de la sabiduría y la estrategia, nacida de la cabeza de Zeus.",["atenea"],1],
+["C","Empieza con C: Perro de tres cabezas que cuida la entrada del inframundo.",["cerbero"],2],
+["D","Empieza con D: Dios del vino, la fiesta y el teatro.",["dioniso","dionisio"],2],
+["E","Empieza con E: Dios alado del amor, hijo de Afrodita.",["eros"],2],
+["G","Empieza con G: Nombre (en plural) de Medusa y sus hermanas monstruosas.",["gorgonas","gorgona"],3],
+["H","Empieza con H: Dios mensajero que lleva sandalias aladas.",["hermes"],2],
+["I","Empieza con I: Joven que voló con alas de cera y se acercó demasiado al sol.",["icaro"],2],
+["L","Empieza con L: Construcción de pasillos sin salida donde vivía el Minotauro.",["laberinto"],1],
+["M","Empieza con M: Monstruo con serpientes en la cabeza que convertía en piedra.",["medusa"],1],
+["N","Empieza con N: Joven muy bello que se enamoró de su propio reflejo en el agua.",["narciso"],2],
+["O","Empieza con O: Monte donde viven los dioses principales.",["olimpo","monte olimpo"],1],
+["P","Empieza con P: Caballo con alas.",["pegaso"],2],
+["Q","Empieza con Q: Monstruo con cabeza de león, cuerpo de cabra y cola de serpiente.",["quimera"],3],
+["S","Empieza con S: Rey castigado a empujar una roca cuesta arriba para siempre.",["sisifo"],3],
+["T","Empieza con T: Ciudad famosa por el caballo de madera que usaron los griegos.",["troya"],2],
+["Z","Empieza con Z: Rey de los dioses.",["zeus"],1]]},
+
+fr:{n:"Friends",e:"☕",c:"#d9822b",
+q:{
+1:[
+["¿Cómo se llama el café donde se juntan los amigos?","Central Perk","Starbucks","Monk's Café","MacLaren's"],
+["¿Cuántos amigos son en el grupo principal?","Seis","Cuatro","Cinco","Siete"],
+["¿Qué personaje dice «How you doin'?»?","Joey","Chandler","Ross","Gunther"],
+["¿Qué personaje es chef y ama limpiar y ordenar?","Monica","Rachel","Phoebe","Janice"],
+["¿Quién canta «Smelly Cat» con su guitarra?","Phoebe","Rachel","Monica","Janice"],
+["¿A qué se dedica Ross?","Es paleontólogo","Es médico","Es actor","Es chef"],
+["¿Qué personaje es el hermano de Monica?","Ross","Chandler","Joey","Gunther"],
+["¿En qué ciudad viven los amigos?","Nueva York","Los Ángeles","Chicago","Miami"]],
+2:[
+["¿Cómo se llama la hermana gemela de Phoebe?","Ursula","Rachel","Janice","Emily"],
+["¿A qué se dedica Joey?","Es actor","Es cocinero","Es doctor","Es músico"],
+["¿Con quién se casa Monica?","Chandler","Ross","Joey","Richard"],
+["¿Cómo se llama el hijo de Ross y Carol?","Ben","Emma","Mike","Marcel"],
+["¿Qué instrumento toca Phoebe?","La guitarra","El violín","El piano","La batería"],
+["¿Qué es lo que Joey nunca comparte?","Su comida","Su sillón","Su ropa","Su departamento"],
+["¿Qué fiesta festejan en varios episodios con un gran pavo?","Acción de Gracias","Navidad","Halloween","Año Nuevo"],
+["¿Quién grita «We were on a break!»?","Ross","Chandler","Joey","Gunther"],
+["¿Dónde trabaja Rachel al empezar la serie?","De camarera en Central Perk","En una tienda de ropa","En un hospital","En una escuela"],
+["¿Quién es el rubio que atiende el café y está enamorado de Rachel?","Gunther","Mike","Richard","Tag"]],
+3:[
+["¿Qué nombre falso usa Phoebe a veces?","Regina Phalange","Monica Geller","Rachel Green","Ursula Buffay"],
+["¿Cómo se llama el mono de Ross?","Marcel","Gunther","Kiko","Bubbles"],
+["¿Cómo se llama la hija de Ross y Rachel?","Emma","Ben","Ursula","Isabella"],
+["¿Cuál es el apellido de Chandler?","Bing","Geller","Green","Tribbiani"],
+["¿Cuál es el apellido de Monica y Ross?","Geller","Bing","Buffay","Hannigan"],
+["¿Con quién se casa Phoebe?","Mike","David","Gary","Richard"],
+["¿Cuál es el apellido de Joey?","Tribbiani","Bing","Green","Geller"],
+["¿Cuántas temporadas tiene Friends?","Diez","Seis","Ocho","Doce"],
+["¿Cuál es el apellido de Phoebe?","Buffay","Green","Bing","Hannigan"],
+["¿Cuál es el apellido de Rachel?","Green","Buffay","Geller","Tribbiani"]]},
+r:[
+["A","Empieza con A: Profesión de Joey.",["actor"],1],
+["B","Empieza con B: Apellido de Chandler.",["bing"],2],
+["C","Empieza con C: Nombre del café donde se juntan.",["central perk","central"],1],
+["E","Empieza con E: Nombre de la hija de Ross y Rachel.",["emma"],2],
+["F","Empieza con F: Nombre de la serie en inglés; significa «amigos».",["friends"],1],
+["G","Empieza con G: El rubio que atiende el café y está enamorado de Rachel.",["gunther"],2],
+["J","Empieza con J: Personaje que nunca comparte su comida.",["joey"],1],
+["M","Empieza con M: La que ama cocinar y limpiar, hermana de Ross.",["monica"],1],
+["N","Empieza con N: Ciudad donde vive el grupo.",["nueva york","new york"],1],
+["P","Empieza con P: La que canta «Smelly Cat».",["phoebe","pheebe"],1],
+["R","Empieza con R: La que se escapó de su boda y empezó a trabajar de camarera.",["rachel"],1],
+["S","Empieza con S: Mueble donde siempre se sientan en el café.",["sofa","sillon"],1],
+["T","Empieza con T: Apellido de Joey.",["tribbiani","tribiani"],3],
+["U","Empieza con U: Hermana gemela de Phoebe.",["ursula"],2]]}
+};
+/* ============ MOTOR ============ */
+const KEY="triviaIsis1";
+let S={stars:0,name:"",pend:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=document.getElementById("app");
+const html=h=>{$.innerHTML=h;scrollTo(0,0)};
+const btn=(sel,fn)=>$.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+const mix=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9ñ ]/g,"").replace(/\s+/g," ").trim();
+const star=d=>"⭐".repeat(d);
+const LV={1:"Fácil",2:"Medio",3:"Difícil"};
+const titulo=()=>S.stars<20?"Aprendiz 🌱":S.stars<60?"Aficionada 🔥":S.stars<150?"Experta 🏅":"Maestra 👑";
+let tk,round,i,pts,good,ros,pos,rp,okc;
+function setTheme(k){tk=k;document.documentElement.style.setProperty("--c",k?T[k].c:"#7c4dff")}
+
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const API_URL="https://script.google.com/macros/s/AKfycbwz3hvJXa1loWhw5r4Kekcea93L6YWRRRfmB66U8TlCvqOL432MKsXSC9i_UYiT0AiT/exec";
+const api=(fn,args,ok,fail)=>{let done=false;let t;const fin=f=>{if(!done){done=true;clearTimeout(t);f()}};
+t=setTimeout(()=>fin(fail),15000);
+try{const q=fn==="guardarPuntaje"?"&nombre="+encodeURIComponent(args[0])+"&puntos="+encodeURIComponent(args[1]):"";
+fetch(API_URL+"?fn="+fn+q+"&_="+Date.now(),{credentials:"omit"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(r=>fin(()=>ok(r))).catch(()=>fin(fail))}
+catch(e){fin(fail)}};
+let lastRank=null,sending=false;
+function sumar(p){S.pend=Math.min(300,(S.pend||0)+p);save()}
+function flush(cb){
+if(!S.name||!(S.pend>0)||sending){cb&&cb(S.pend>0?"wait":"ok");return}
+const p=S.pend;sending=true;
+api("guardarPuntaje",[S.name,p],r=>{sending=false;S.pend=Math.max(0,S.pend-p);save();lastRank=r;cb&&cb("ok")},()=>{sending=false;cb&&cb("fail")})}
+function estado(){flush(r=>{const e=document.getElementById("st");if(e)e.textContent=r==="ok"?"✅ Puntaje guardado en el ranking":"No se pudo guardar. Se va a enviar la próxima vez."})}
+function askName(){
+html(`<h1>¡Hola! 👋</h1><p>¿Cómo te llamás?</p><form id="fn"><input id="nm" maxlength="15" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Tu nombre" placeholder="Tu nombre"><button class="pri">Entrar ▶</button></form><small>Usá solo tu nombre o un apodo.</small>`);
+document.getElementById("fn").onsubmit=e=>{e.preventDefault();
+const v=document.getElementById("nm").value.replace(/^[=+\-@\s]+/,"").replace(/\s+/g," ").trim().slice(0,15);
+if(v.length<2){document.getElementById("nm").focus();return}
+S.name=v;save();home()}}
+function rankHtml(r){
+if(!r||!r.length)return"<p>Todavía no hay puntajes. ¡Sé el primero!</p>";
+const me=(S.name||"").toLowerCase();
+return r.map((x,k)=>`<div class="rk ${x.nombre.toLowerCase()===me?"yo":""}"><b>${k<3?["🥇","🥈","🥉"][k]:k+1}</b><span>${esc(x.nombre)}</span>⭐ ${esc(x.puntos)}</div>`).join("")}
+function showRank(r){html(`<h1>🏆 Ranking</h1>${rankHtml(r)}<button id="v" class="pri">← Volver</button>`);btn("#v",home)}
+function ranking(){
+html(`<h1>🏆 Ranking</h1><p>Cargando…</p>`);
+flush(()=>{
+if(lastRank){showRank(lastRank);return}
+api("obtenerRanking",[],r=>{lastRank=r;showRank(r)},()=>{html(`<h1>🏆 Ranking</h1><p>No se pudo cargar. Revisá tu conexión.</p><button id="v" class="pri">← Volver</button>`);btn("#v",home)})})}
+function home(){
+if(!S.name)return askName();
+setTheme(null);flush();
+html(`<h1>¡Hola, ${esc(S.name)}! 👋</h1><div class="card">⭐ <b>${S.stars}</b> estrellas · ${titulo()}</div><p>Elegí un tema</p>`+
+Object.entries(T).map(([k,t])=>`<button data-t="${k}" style="border-left:10px solid ${t.c}">${t.e} ${t.n}</button>`).join("")+
+`<button id="rk">🏆 Ranking</button><button id="cn">✏️ Cambiar nombre</button>`);
+btn("[data-t]",b=>{setTheme(b.dataset.t);menu()});btn("#rk",()=>{lastRank=null;ranking()});btn("#cn",askName)}
+
+function menu(){
+html(`<h1>${T[tk].e} ${T[tk].n}</h1><p>¿Cómo jugamos?</p><button data-m="quiz">🎯 Quiz de preguntas</button><button data-m="ros">🔤 Pasapalabra</button><button id="v">← Volver</button>`);
+btn("[data-m]",b=>b.dataset.m==="quiz"?levels():startRos());btn("#v",home)}
+
+function levels(){
+html(`<h1>Elegí la dificultad</h1>
+<button data-l="1"><div class="lv">Fácil <span>+1 ⭐ por acierto</span></div></button>
+<button data-l="2"><div class="lv">Medio <span>+2 ⭐ por acierto</span></div></button>
+<button data-l="3"><div class="lv">Difícil <span>+3 ⭐ por acierto</span></div></button>
+<button data-l="0" class="pri">🎲 Mezcla (de todo un poco)</button><button id="v">← Volver</button>`);
+btn("[data-l]",b=>startQuiz(+b.dataset.l));btn("#v",menu)}
+
+function startQuiz(lv){
+const q=T[tk].q;
+let pool=lv?q[lv].map(x=>[lv,x]):[1,2,3].flatMap(d=>q[d].map(x=>[d,x]));
+round=mix(pool).slice(0,lv?8:10).map(([d,x])=>({d,q:x[0],a:x[1],o:mix(x.slice(1))}));
+i=0;pts=0;good=0;askQ()}
+const topQ=()=>`<div class="top"><button id="x">✕ Salir</button><span>${i+1} de ${round.length} · ⭐ ${S.stars}</span></div>`;
+function askQ(){
+const w=round[i];
+html(topQ()+`<p><span class="tag">${LV[w.d]} · ${star(w.d)}</span></p><h2>${w.q}</h2>`+w.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join(""));
+btn("[data-k]",b=>answerQ(w.o[+b.dataset.k]===w.a));btn("#x",home)}
+function answerQ(ok){
+const w=round[i];
+if(ok){good++;pts+=w.d;S.stars+=w.d;sumar(w.d)}
+html(topQ()+`<div class="card ${ok?"ok":"mal"}"><h1>${ok?"¡Correcto! +"+w.d+" ⭐":"Uy, casi… 😅"}</h1><p>${ok?"Muy bien.":"La respuesta era:"}</p><div class="big" style="font-size:28px">${w.a}</div></div><button id="n" class="pri">Seguir →</button>`);
+btn("#n",()=>{++i<round.length?askQ():endQ()});btn("#x",home)}
+function endQ(){
+html(`<h1>¡Terminaste! 🎉</h1><div class="big">${good} de ${round.length}</div><div class="card">Ganaste <b>+${pts} ⭐</b><br>Tenés ${S.stars} estrellas · ${titulo()}</div><small id="st">Guardando tu puntaje…</small><button id="rk" class="pri">🏆 Ver ranking</button><button id="a">Jugar otra vez</button><button id="h">Elegir otro tema</button>`);
+btn("#a",levels);btn("#h",home);btn("#rk",ranking);estado()}
+
+/* Pasapalabra */
+function startRos(){
+ros=T[tk].r.map(x=>({l:x[0],q:x[1],a:x[2],d:x[3],s:0}));pos=0;rp=0;okc=0;nextR()}
+function chips(){return`<div class="ros">`+ros.map((x,j)=>`<span class="ch s${x.s} ${j===pos?"cur":""}">${x.l}</span>`).join("")+`</div>`}
+const topR=()=>`<div class="top"><button id="x">✕ Salir</button><span>⭐ ${S.stars}</span></div>`;
+function nextR(){
+const n=ros.length;let k=-1;
+for(let j=0;j<n;j++){const t=(pos+j)%n;if(ros[t].s===0){k=t;break}}
+if(k<0)return endR();
+pos=k;const w=ros[k];
+html(topR()+chips()+`<p><span class="tag">${LV[w.d]} · ${star(w.d)}</span></p><div class="def">${w.q}</div><form id="f"><input id="in" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Tu respuesta" placeholder="Escribí tu respuesta"><button class="pri">Responder ✔</button></form><button id="p">⏭ Pasapalabra</button>`);
+document.getElementById("f").onsubmit=e=>{e.preventDefault();const t=norm(document.getElementById("in").value);if(!t)return;document.activeElement.blur();answerR(w.a.map(norm).includes(t))};
+btn("#p",()=>{pos=(pos+1)%n;nextR()});btn("#x",home)}
+function answerR(ok){
+const w=ros[pos];w.s=ok?1:2;
+if(ok){okc++;rp+=w.d;S.stars+=w.d;sumar(w.d)}
+html(topR()+chips()+`<div class="card ${ok?"ok":"mal"}"><h1>${ok?"¡Bien! +"+w.d+" ⭐":"Uy… 😅"}</h1>${ok?"":`<p>La respuesta era:</p><div class="big" style="font-size:28px">${w.a[0].replace(/\b\w/g,c=>c.toUpperCase())}</div>`}</div><button id="n" class="pri">Seguir →</button>`);
+btn("#n",()=>{pos=(pos+1)%ros.length;nextR()});btn("#x",home)}
+function endR(){
+const perfecto=okc===ros.length;
+if(perfecto){S.stars+=5;rp+=5;sumar(5)}
+html(`<h1>${perfecto?"¡Rosco perfecto! 🏆":"¡Rosco completo! 🎉"}</h1><div class="big">${okc} de ${ros.length}</div>${chips().replace(/ cur/,"")}<div class="card">Ganaste <b>+${rp} ⭐</b>${perfecto?" (incluye +5 de bonus)":""}<br>Tenés ${S.stars} estrellas · ${titulo()}</div><small id="st">Guardando tu puntaje…</small><button id="rk" class="pri">🏆 Ver ranking</button><button id="a">Jugar otro rosco</button><button id="h">Elegir otro tema</button>`);
+btn("#a",startRos);btn("#h",home);btn("#rk",ranking);estado()}
+home();
+</script></body></html>

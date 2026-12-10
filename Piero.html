@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palabras con Piero</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#eef4ff;color:#17233c;font-size:18px}
+main{max-width:430px;margin:0 auto;padding:18px 16px 40px;text-align:center}
+h1{font-size:28px;margin:8px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:16px;width:100%;margin:7px 0;background:#fff;color:#17233c;box-shadow:0 3px 0 #c5d3ee;min-height:58px;cursor:pointer;touch-action:manipulation}
+button.pri{background:#2f6fed;color:#fff;box-shadow:0 3px 0 #1d4bb0}
+button.sel{background:#17233c;color:#fff}
+.row{display:flex;gap:10px}
+.big{font-size:38px;font-weight:800;margin:22px 0;letter-spacing:1px;overflow-wrap:anywhere}
+input{width:100%;font-size:30px;text-align:center;padding:14px;border:3px solid #2f6fed;border-radius:16px;background:#fff;color:#17233c}
+.card{border-radius:16px;padding:14px;margin:14px 0;background:#fff}
+.ok{background:#d9f6e3}.mal{background:#ffe2dc}
+small{color:#52627f;display:block;margin:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.top button{width:auto;min-height:0;padding:8px 14px;margin:0}
+.rk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px 14px;margin:6px 0;font-weight:700;text-align:left}
+.rk b{width:34px;font-size:22px}.rk span{flex:1;overflow:hidden;text-overflow:ellipsis}.rk.yo{background:#2f6fed;color:#fff}
+</style></head><body><main id="app"></main>
+<script>
+const R={
+bl:"Antes de L y de R va B (bla, bra).",
+aba:"El pasado terminado en -aba, -abas, -ábamos va con B.",
+bu:"Las palabras que empiezan con bu-, bur- y bus- van con B.",
+ave:"Esta no tiene una regla fácil: mirala bien y acordate.",
+tuv:"Los pasados de tener, estar y andar (tuve, estuve, anduve) van con V.",
+ev:"Muchos adjetivos terminados en -ivo, -iva, -avo, -ave van con V.",
+ce:"El plural de las palabras que terminan en Z se escribe con C.",
+za:"El sonido suave antes de A, O, U se puede escribir con Z o con S: esta hay que recordarla.",
+cion:"Muchísimas palabras terminan en -ción, con C.",
+oso:"Las terminaciones -oso y -osa van con S.",
+cito:"Esta palabra va con C: acordate de cómo se ve.",
+mb:"Antes de B siempre va M.",
+mp:"Antes de P siempre va M.",
+nv:"Antes de V siempre va N."};
+// [palabra, letras que faltan (inicio), opciones, regla, frase]
+const W={
+bv:{n:"B o V",e:"🐝",l:[
+["bruja",0,"bv","bl","La bruja vuela en su escoba."],
+["blanco",0,"bv","bl","El papel es blanco."],
+["libro",2,"bv","bl","Leo un libro."],
+["cantaba",5,"bv","aba","Ella cantaba en la ducha."],
+["jugaba",4,"bv","aba","Yo jugaba en la plaza."],
+["burro",0,"bv","bu","El burro come pasto."],
+["buscar",0,"bv","bu","Voy a buscar mi mochila."],
+["ventana",0,"bv","ave","Abrí la ventana."],
+["verde",0,"bv","ave","El pasto es verde."],
+["árbol",2,"bv","ave","Me subí al árbol."],
+["nube",2,"bv","ave","La nube tapa el sol."],
+["tuve",2,"bv","tuv","Ayer tuve sueño."],
+["estuve",4,"bv","tuv","Estuve en casa de la abuela."],
+["nuevo",3,"bv","ev","Tengo un cuaderno nuevo."],
+["suave",3,"bv","ev","La manta es suave."]]},
+csz:{n:"C, S o Z",e:"🦊",l:[
+["zapato",0,"csz","za","Perdí un zapato."],
+["zorro",0,"csz","za","El zorro corre rápido."],
+["azul",1,"csz","za","El cielo es azul."],
+["cabeza",4,"csz","za","Me duele la cabeza."],
+["peces",2,"csz","ce","En el río hay muchos peces."],
+["luces",2,"csz","ce","Prendé las luces."],
+["lápices",4,"csz","ce","Guardá los lápices."],
+["canción",3,"csz","cion","Me gusta esa canción."],
+["estación",4,"csz","cion","El tren llegó a la estación."],
+["famoso",4,"csz","oso","Es un cantante famoso."],
+["hermosa",5,"csz","oso","Qué flor tan hermosa."],
+["cocina",2,"csz","cito","Comemos en la cocina."],
+["cielo",0,"csz","cito","Miro las estrellas en el cielo."],
+["sapo",0,"csz","za","El sapo salta en el charco."]]},
+mn:{n:"MB, MP y NV",e:"🥁",l:[
+["tambor",2,["mb","nb"],"mb","Toco el tambor."],
+["bombero",2,["mb","nb"],"mb","El bombero apaga el fuego."],
+["sombrero",2,["mb","nb"],"mb","El mago usa sombrero."],
+["hombre",2,["mb","nb"],"mb","Ese hombre es alto."],
+["también",2,["mb","nb"],"mb","Yo también quiero."],
+["campana",2,["mp","np"],"mp","Sonó la campana."],
+["siempre",3,["mp","np"],"mp","Siempre me lavo los dientes."],
+["limpio",2,["mp","np"],"mp","El piso está limpio."],
+["tiempo",3,["mp","np"],"mp","No tengo tiempo."],
+["lámpara",2,["mp","np"],"mp","Prendé la lámpara."],
+["invierno",1,["nv","mv"],"nv","En invierno hace frío."],
+["enviar",1,["nv","mv"],"nv","Voy a enviar una carta."],
+["invitar",1,["nv","mv"],"nv","Quiero invitar a mis amigos."],
+["envase",1,["nv","mv"],"nv","Tiré el envase vacío."]]}};
+Object.assign(W,{
+gj:{n:"G o J",e:"🦒",l:[
+["gato",0,"gj","ga","El gato duerme en el sillón."],
+["gusano",0,"gj","ga","El gusano come una hoja."],
+["amigo",3,"gj","ga","Mi amigo juega conmigo."],
+["lago",2,"gj","ga","Nadamos en el lago."],
+["gigante",0,"gj","gen","El gigante es enorme."],
+["girasol",0,"gj","gen","El girasol mira al sol."],
+["gente",0,"gj","gen","Hay mucha gente en la plaza."],
+["gimnasio",0,"gj","gen","Hago deporte en el gimnasio."],
+["viaje",3,"gj","aje","Hicimos un viaje largo."],
+["garaje",4,"gj","aje","El auto está en el garaje."],
+["mensaje",5,"gj","aje","Te mandé un mensaje."],
+["jirafa",0,"gj","ave","La jirafa tiene el cuello largo."],
+["naranja",5,"gj","ave","Me tomé un jugo de naranja."],
+["jugo",0,"gj","ave","Tomo jugo de manzana."],
+["ojo",1,"gj","ave","Me entró algo en el ojo."],
+["tijera",2,"gj","ave","Corto el papel con la tijera."]]},
+h:{n:"H",e:"🧊",l:[
+["hueso",0,["h",""],"hue","El perro roe un hueso.","h"],
+["huevo",0,["h",""],"hue","Desayuno un huevo duro.","h"],
+["hielo",0,["h",""],"hue","El hielo está frío.","h"],
+["hormiga",0,["h",""],"ave","La hormiga carga una miga.","h"],
+["hoja",0,["h",""],"ave","Cayó una hoja del árbol.","h"],
+["hacha",0,["h",""],"ave","El leñador usa un hacha.","h"],
+["helado",0,["h",""],"ave","Quiero un helado de chocolate.","h"],
+["hermano",0,["h",""],"ave","Mi hermano juega al fútbol.","h"],
+["zanahoria",4,["h",""],"ave","El conejo come zanahoria.","h"],
+["almohada",4,["h",""],"ave","Duermo con una almohada blanda.","h"],
+["ahora",1,["h",""],"ave","Ahora me toca a mí.","h"],
+["oso",0,["h",""],"sinh","El oso come miel.",""],
+["uva",0,["h",""],"sinh","Como una uva dulce.",""],
+["isla",0,["h",""],"sinh","Vivo en una isla.",""],
+["ocho",0,["h",""],"sinh","Tengo ocho años.",""],
+["uña",0,["h",""],"sinh","Me corté la uña.",""],
+["abuelo",0,["h",""],"sinh","Mi abuelo me cuenta cuentos.",""]]},
+rr:{n:"R o RR",e:"🐭",l:[
+["perro",2,["r","rr"],"rrr","El perro mueve la cola.","rr"],
+["carro",2,["r","rr"],"rrr","Empujo el carro del súper.","rr"],
+["torre",2,["r","rr"],"rrr","La torre es muy alta.","rr"],
+["guitarra",5,["r","rr"],"rrr","Toco la guitarra.","rr"],
+["tierra",3,["r","rr"],"rrr","Las plantas crecen en la tierra.","rr"],
+["pera",2,["r","rr"],"r1","Como una pera jugosa.","r"],
+["toro",2,["r","rr"],"r1","El toro es fuerte.","r"],
+["mariposa",2,["r","rr"],"r1","La mariposa vuela entre las flores.","r"],
+["pájaro",4,["r","rr"],"r1","El pájaro canta en la rama.","r"],
+["rata",0,["r","rr"],"r0","La rata come queso.","r"],
+["rojo",0,["r","rr"],"r0","El semáforo está en rojo.","r"],
+["río",0,["r","rr"],"r0","El río lleva agua.","r"]]},
+yll:{n:"Y o LL",e:"🏖️",l:[
+["cuchillo",5,["y","ll"],"ill","Corto la carne con el cuchillo.","ll"],
+["silla",2,["y","ll"],"ill","Me siento en la silla.","ll"],
+["gallina",2,["y","ll"],"ave","La gallina puso un huevo.","ll"],
+["calle",2,["y","ll"],"ave","Cruzo la calle con cuidado.","ll"],
+["lluvia",0,["y","ll"],"ave","La lluvia moja el patio.","ll"],
+["llave",0,["y","ll"],"ave","Abro la puerta con la llave.","ll"],
+["pollo",2,["y","ll"],"ave","Comimos pollo con papas.","ll"],
+["playa",3,["y","ll"],"ave","Fuimos a la playa.","y"],
+["payaso",2,["y","ll"],"ave","El payaso hace reír a todos.","y"],
+["yema",0,["y","ll"],"ave","La yema del huevo es amarilla.","y"],
+["yo",0,["y","ll"],"ave","Yo me visto solo.","y"],
+["mayo",2,["y","ll"],"ave","Mayo es un mes del otoño.","y"],
+["rayo",2,["y","ll"],"ave","Cayó un rayo en la tormenta.","y"],
+["joya",2,["y","ll"],"ave","Mamá tiene una joya brillante.","y"],
+["hoy",2,["y","ll"],"yfin","Hoy es jueves.","y"],
+["ayer",1,["y","ll"],"ave","Ayer fui a la plaza.","y"]]}});
+Object.assign(R,{
+ga:"Antes de A, O y U, el sonido fuerte se escribe con G (ga, go, gu).",
+gen:"Muchas palabras con gen-, gir- y gim- llevan G (gente, girasol, gimnasio).",
+aje:"Las terminaciones -aje y -eje van con J (viaje, garaje, mensaje).",
+hue:"Las palabras que empiezan con hue- y hie- llevan H (hueso, huevo, hielo).",
+sinh:"Esta empieza con vocal y no lleva H: ¡cuidado con ponerle una de más!",
+rrr:"Entre dos vocales, el sonido fuerte de la R se escribe con RR (perro, carro, torre).",
+r1:"Entre dos vocales, el sonido suave se escribe con una sola R (pera, toro).",
+r0:"Al empezar una palabra la R suena fuerte, pero se escribe con una sola R (rata, rojo).",
+ill:"Las terminaciones -illo e -illa llevan LL (cuchillo, silla).",
+yfin:"Cuando suena como I al final de una palabra, se escribe con Y (hoy, muy, hay)."});
+const NOCAZAR=new Set(["zorro","sapo","peces","pollo","rayo"]);
+const KEY="ortoPiero1";
+let S={stars:0,fail:{},name:"",pend:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=document.getElementById("app");
+const voz="speechSynthesis" in window;
+let world,mode,round,i,good;
+const mix=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const all=()=>Object.values(W).flatMap(w=>w.l);
+function say(t){if(!voz)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices();u.voice=v.find(x=>/es[-_](AR|US|419|MX)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;u.lang=u.voice?u.voice.lang:"es-AR";u.rate=.8;speechSynthesis.speak(u)}
+function html(h){$.innerHTML=h;scrollTo(0,0)}
+function btn(sel,fn){$.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b))}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const API_URL="https://script.google.com/macros/s/AKfycbyQBbJluYtjJLhERY4pEiDWj7qyQ0EgXkYEREBr_jXmbiLRveyH3IMWNX7_v_LYxnwF/exec";
+const api=(fn,args,ok,fail)=>{let done=false;let t;const fin=f=>{if(!done){done=true;clearTimeout(t);f()}};
+t=setTimeout(()=>fin(fail),15000);
+try{const q=fn==="guardarPuntaje"?"&nombre="+encodeURIComponent(args[0])+"&puntos="+encodeURIComponent(args[1]):"";
+fetch(API_URL+"?fn="+fn+q+"&_="+Date.now(),{credentials:"omit"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(r=>fin(()=>ok(r))).catch(()=>fin(fail))}
+catch(e){fin(fail)}};
+let lastRank=null;
+function askName(){
+html(`<h1>¡Hola! 👋</h1><p>¿Cómo te llamás?</p><form id="fn"><input id="nm" maxlength="15" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Tu nombre" placeholder="Tu nombre"><button class="pri">Entrar ▶</button></form><small>Usá solo tu nombre o un apodo.</small>`);
+document.getElementById("fn").onsubmit=e=>{e.preventDefault();
+const v=document.getElementById("nm").value.replace(/^[=+\-@\s]+/,"").replace(/\s+/g," ").trim().slice(0,15);
+if(v.length<2){document.getElementById("nm").focus();return}
+S.name=v;save();home()}}
+function rankHtml(r){
+if(!r||!r.length)return"<p>Todavía no hay puntajes. ¡Sé el primero!</p>";
+const me=(S.name||"").toLowerCase();
+return r.map((x,k)=>`<div class="rk ${x.nombre.toLowerCase()===me?"yo":""}"><b>${k<3?["🥇","🥈","🥉"][k]:k+1}</b><span>${esc(x.nombre)}</span>⭐ ${esc(x.puntos)}</div>`).join("")}
+function ranking(){
+if(lastRank){showRank(lastRank);return}
+html(`<h1>🏆 Ranking</h1><p>Cargando…</p>`);
+api("obtenerRanking",[],r=>{lastRank=r;showRank(r)},()=>{html(`<h1>🏆 Ranking</h1><p>No se pudo cargar. Revisá tu conexión.</p><button id="v" class="pri">← Volver</button>`);btn("#v",home)})}
+function showRank(r){
+html(`<h1>🏆 Ranking</h1>${rankHtml(r)}<button id="v" class="pri">← Volver</button>`);btn("#v",home)}
+function home(){
+if(!S.name)return askName();
+const n=Object.keys(S.fail).length;
+html(`<h1>¡Hola, ${esc(S.name)}! 👋</h1><div class="card">⭐ <b>${S.stars}</b> estrellas</div><p>Elegí un mundo</p>`+
+Object.entries(W).map(([k,w])=>`<button data-w="${k}">${w.e} ${w.n}</button>`).join("")+
+(n?`<button data-w="rep" class="pri">🔁 Repasar mis difíciles (${n})</button>`:"")+
+`<button id="rk">🏆 Ranking</button><button id="cn">✏️ Cambiar nombre</button>`);
+btn("[data-w]",b=>{world=b.dataset.w;menu()});btn("#rk",()=>{lastRank=null;ranking()});btn("#cn",askName)}
+function menu(){
+html(`<h1>¿Cómo jugamos?</h1><button data-m="letra">🧩 Completar la letra</button><button data-m="cazar">🕵️ Cazar el error</button>${voz?'<button data-m="dictado">🎧 Dictado</button>':'<small>Este navegador no puede leer en voz alta, así que no hay dictado.</small>'}<button id="v">← Volver</button>`);
+btn("[data-m]",b=>{mode=b.dataset.m;start()});btn("#v",home)}
+function start(){
+const ok=w=>mode!=="cazar"||!NOCAZAR.has(w[0]);
+let list;
+if(world==="rep")list=mix(all().filter(w=>S.fail[w[0]]&&ok(w))).slice(0,10);
+else{const l=mix(W[world].l.filter(ok));list=[...l.filter(w=>S.fail[w[0]]),...l.filter(w=>!S.fail[w[0]])].slice(0,10)}
+round=mix(list);i=0;good=0;if(!round.length)return home();ask()}
+function parts(w){const len=w.length>5?w[5].length:(Array.isArray(w[2])?2:1);return[w[0].slice(0,w[1]),w[0].slice(w[1],w[1]+len),w[0].slice(w[1]+len)]}
+const top_=()=>`<div class="top"><button id="x">✕ Salir</button><span>${i+1} de ${round.length} · ⭐ ${S.stars}</span></div>`;
+function ask(){
+const w=round[i],[a,m,z]=parts(w);
+if(mode==="cazar"){
+const ops=[...w[2]].filter(o=>o!==m).map(o=>a+o+z).filter((x,k,arr)=>x!==w[0]&&arr.indexOf(x)===k).slice(0,2);
+html(top_()+`<h1>🕵️ ¿Cuál está bien escrita?</h1><small>${esc(w[4].replace(new RegExp(w[0],"i"),"____"))}</small>`+mix([w[0],...ops]).map(o=>`<button data-o="${esc(o)}" style="font-size:28px">${esc(o)}</button>`).join(""));
+btn("[data-o]",b=>answer(b.dataset.o===w[0],true))
+}else if(mode==="letra"){
+html(top_()+`<div class="big">${a}__${z}</div><small>${w[4].replace(new RegExp(w[0],"i"),"____")}</small><div class="row">${mix([...w[2]]).map(o=>`<button data-o="${o}" style="font-size:30px">${o===""?"sin h":o}</button>`).join("")}</div>`);
+btn("[data-o]",b=>answer(b.dataset.o===m,true))
+}else{
+html(top_()+`<h1>🎧 Escuchá y escribí</h1><button id="p" class="pri">🔊 La palabra</button><button id="f">💬 En una frase</button><form id="form"><input id="in" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Escribí la palabra"><button class="pri">Listo ✔</button></form>`);
+btn("#p",()=>say(w[0]));btn("#f",()=>say(w[4]));say(w[0]);
+document.getElementById("form").onsubmit=e=>{e.preventDefault();const t=document.getElementById("in").value.trim().toLowerCase().normalize("NFC");if(!t)return;
+const plain=s=>s.replace(/[áéíóú]/g,c=>"aeiou"["áéíóú".indexOf(c)]);
+document.activeElement.blur();answer(plain(t)===plain(w[0]),t===w[0])}}
+btn("#x",home)}
+function answer(ok,exact){
+const w=round[i];
+if(ok){good++;S.stars++;if(S.fail[w[0]]&&--S.fail[w[0]]<=0)delete S.fail[w[0]]}else S.fail[w[0]]=2;
+save();
+html(top_()+`<div class="card ${ok?"ok":"mal"}"><h1>${ok?"¡Muy bien! ⭐":"Casi… mirá bien 👀"}</h1><div class="big">${w[0]}</div>${ok&&!exact?"<p>¡Ojo con la tilde! Mirá cómo se escribe.</p>":""}<p>${R[w[3]]}</p></div><button id="n" class="pri">Seguir →</button>`);
+btn("#n",()=>{++i<round.length?ask():end()});btn("#x",home)}
+function end(){
+html(`<h1>¡Terminaste! 🎉</h1><div class="big">${good} de ${round.length}</div><p>⭐ Tenés ${S.stars} estrellas</p><small id="st">Guardando tu puntaje…</small><button id="rk" class="pri">🏆 Ver ranking</button><button id="a">Jugar otra vez</button><button id="h">Elegir otro mundo</button>`);
+btn("#a",start);btn("#h",home);btn("#rk",ranking);
+const total=good+(S.pend||0);
+api("guardarPuntaje",[S.name,total],r=>{S.pend=0;save();lastRank=r;const e=document.getElementById("st");if(e)e.textContent="✅ Puntaje guardado"},()=>{S.pend=Math.min(100,total);save();const e=document.getElementById("st");if(e)e.textContent="No se pudo guardar. Se va a enviar la próxima vez."})}
+home();
+</script></body></html>
